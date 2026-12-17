@@ -5,15 +5,17 @@ Automatul primeste o moneda de 5 lei sau de 10 lei si da o Coca-Cola de 3 lei, p
 pentru Vitis HLS. Top-ul Verilog leaga modulul generat de pinii placii.
 
 ## Pe scurt: cum ajungi pe placa
-1. **HLS.** In laborator (Vitis HLS 2023.1), din folderul repo-ului: `vitis_hls -f run_hls.tcl`.
-   Scriptul ruleaza C Simulation (se opreste daca pica), C Synthesis si export IP.
-   Cu Vitis 2025.2: File -> Open Workspace -> folderul repo-ului; pe componenta `automat_bauturi`
-   ruleaza C SIMULATION, apoi C SYNTHESIS. Din linia de comanda, din folderul `automat_bauturi/`:
-   `vitis-run --mode hls --csim --config hls_config.cfg --work_dir automat_bauturi` si
-   `v++ -c --mode hls --config hls_config.cfg --work_dir automat_bauturi`.
-2. **Vivado:** Tools -> Run Tcl Script... -> `create_project.tcl`.
-3. **Simulare (obligatoriu):** Run Behavioral Simulation. In Tcl Console trebuie sa apara `TEST PASSED`.
-4. **Placa:** Generate Bitstream -> Open Hardware Manager -> Auto Connect -> Program Device.
+1. **Vivado:** Tools -> Run Tcl Script... -> `create_project.tcl`. Atat.
+   Prima data, scriptul ruleaza singur HLS-ul (C Simulation + C Synthesis, 1-3 minute, Vivado pare blocat),
+   cu Vitis HLS instalat langa Vivado (ex. `C:/Xilinx/Vitis_HLS/2023.1` sau `C:/Xilinx/2025.2/Vitis`), apoi
+   creeaza proiectul. Daca nu gaseste Vitis HLS, iti spune sa rulezi manual `vitis_hls -f run_hls.tcl`
+   din folderul repo-ului.
+2. **Simulare (recomandat):** Run Simulation -> Run Behavioral Simulation. In Tcl Console trebuie sa apara `TEST PASSED`.
+3. **Placa:** Generate Bitstream -> Open Hardware Manager -> Open Target -> Auto Connect -> Program Device.
+
+HLS manual (optional): Vitis HLS 2023.1: `vitis_hls -f run_hls.tcl`. Vitis 2025.2: File -> Open Workspace ->
+folderul repo-ului, apoi C SIMULATION si C SYNTHESIS pe componenta `automat_bauturi`. Dupa o modificare in
+codul C, sterge folderul `automat_hls/` si ruleaza din nou `create_project.tcl`.
 
 Pe Windows, pune folderul intr-o cale **fara spatii si fara diacritice** (ex. `C:\APM\apm-tema2-curs`).
 
@@ -27,7 +29,7 @@ Pe Windows, pune folderul intr-o cale **fara spatii si fara diacritice** (ex. `C
 | `fpga/automat_top.v` | top-ul de placa: sincronizare, filtru de monede, reset, LED-uri |
 | `fpga/automat_top_tb.v` | testbench Vivado pentru tot designul de placa |
 | `fpga/nexys_a7.xdc` | pinii (verificati cu `Nexys-A7-100T-Master.xdc` de la Digilent) |
-| `create_project.tcl` | creeaza automat proiectul Vivado |
+| `create_project.tcl` | creeaza proiectul Vivado (ruleaza si HLS, daca e nevoie) |
 
 ## Pinii
 | Pe placa | Pin | Semnal | Ce reprezinta |
@@ -121,6 +123,6 @@ Sfaturi pentru pasul limita:
   verificari pe varianta, 0 erori, `TEST PASSED` la toate.
 - **Pinii** sunt verificati pin cu pin fata de `Nexys-A7-100T-Master.xdc` de la Digilent.
 - **Nu am putut rula local:** Vitis HLS (sinteza reala) si Vivado. De aceea simularea din pasul 3 este
-  obligatorie: ea ruleaza acelasi testbench cu RTL-ul generat de HLS pe calculatorul tau.
+  recomandata: ea ruleaza acelasi testbench cu RTL-ul generat de HLS pe calculatorul tau.
 
 Avertismente normale in Vivado, pe care le poti ignora: porturile nefolosite `ap_idle`, `ap_ready`.
