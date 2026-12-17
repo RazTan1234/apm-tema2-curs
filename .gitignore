@@ -1,0 +1,14 @@
+# iesirile Vitis HLS (se regenereaza din surse)
+automat_bauturi/automat_bauturi/
+automat_hls/
+vitis_hls.log
+_ide/
+logs/
+
+# proiectul Vivado generat de create_project.tcl
+vivado_project/
+.Xil/
+vivado*.jou
+vivado*.log
+webtalk*
+xsim.dir/
