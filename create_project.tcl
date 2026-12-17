@@ -105,6 +105,15 @@ set hls_rtl [lsort [glob -directory $rtl_dir *.v]]
 puts "RTL generat de HLS folosit din: $rtl_dir"
 foreach f $hls_rtl { puts "    [file tail $f]" }
 
+# HLS poate redenumi portul "rst" din C (ex. rst_r): il citim din RTL-ul generat.
+set fh [open [file join $rtl_dir automat_bauturi.v] r]
+set rtl_text [read $fh]
+close $fh
+if {![regexp {\minput\s+(?:\[0:0\]\s+)?(rst\w*)\s*;} $rtl_text -> rst_port]} {
+    error "Nu gasesc portul de reset (rst...) in [file join $rtl_dir automat_bauturi.v]"
+}
+puts "Portul de reset al modulului HLS: $rst_port"
+
 create_project automat_bauturi_fpga [file join $origin vivado_project] -part xc7a100tcsg324-1 -force
 
 add_files -fileset sources_1 $hls_rtl
@@ -112,6 +121,8 @@ add_files -fileset sources_1 [file join $origin fpga automat_top.v]
 add_files -fileset sim_1     [file join $origin fpga automat_top_tb.v]
 add_files -fileset constrs_1 [file join $origin fpga nexys_a7.xdc]
 
+set_property verilog_define [list RST_PORT=$rst_port] [get_filesets sources_1]
+set_property verilog_define [list RST_PORT=$rst_port] [get_filesets sim_1]
 set_property top AUTOMAT_TOP    [get_filesets sources_1]
 set_property top AUTOMAT_TOP_TB [get_filesets sim_1]
 # testbench-ul are nevoie de ~4 ms simulati si se opreste singur cu $finish

@@ -23,6 +23,12 @@
 // un pas dupa altul, continuu. Iesirile au semnal ap_vld; LED-urile se actualizeaza la
 // sfarsitul fiecarui pas (ap_done), cu iesirile scrise in acel pas. Asa LED-urile sunt
 // corecte si stabile oricare ar fi latenta generata de HLS (Vitis HLS 2023.1, 2025.2 ...).
+// Numele portului de reset din modulul HLS: HLS poate redenumi "rst" (ex. "rst_r").
+// create_project.tcl il citeste din RTL-ul generat si defineste RST_PORT.
+`ifndef RST_PORT
+`define RST_PORT rst
+`endif
+
 module AUTOMAT_TOP #(
     parameter integer FILTRU_CICLURI = 25_000_000
 )(
@@ -85,7 +91,7 @@ module AUTOMAT_TOP #(
         .ap_done    (pas_gata),
         .ap_idle    (),
         .ap_ready   (),
-        .rst        (btnc_sync | por_fsm),
+        .`RST_PORT  (btnc_sync | por_fsm),
         .B1         (monede[0]),
         .B2         (monede[1]),
         .ESB        (esb),
